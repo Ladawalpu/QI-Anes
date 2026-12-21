@@ -105,13 +105,13 @@ h1,h2,h3,button,select,.big,.kv b,.val,.tag,.me,.fl,.dfl dt,.dt .hd small,.dhd p
 .card .m{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);gap:8px}
 .val{font-size:22px;font-weight:600;color:var(--ink)}
 .tag{font-size:12px;font-weight:600;border-radius:20px;padding:2px 9px;background:var(--none);color:#fff;white-space:nowrap}
-.tag.ok{background:var(--ok)}.tag.bad{background:var(--bad)}
+.tag.ok{background:var(--ok)}.tag.bad{background:var(--bad)}.tag.na{background:#7d8590}.card .tag.na{color:#fff}
 .empty{color:var(--mute);padding:30px 0;text-align:center}
 </style>
 <section id="dimv" hidden>
 <div class="dhd" id="dhd"><div class="wrap"><button class="back" id="back">← หน้าหลัก</button><h2 id="dName"></h2><p id="dOwn"></p><div class="dks" id="dKs"></div></div></div>
 <div class="wrap">
-<div class="fbar"><select id="st" aria-label="สถานะ"><option value="">ทุกสถานะ</option><option value="none">ยังไม่กรอก</option><option value="ok">ผ่าน</option><option value="bad">ไม่ผ่าน</option></select><input id="q" type="search" placeholder="ค้นหาในมิตินี้" aria-label="ค้นหา"></div>
+<div class="fbar"><select id="st" aria-label="สถานะ"><option value="">ทุกสถานะ</option><option value="none">ยังไม่กรอก</option><option value="ok">ผ่าน</option><option value="bad">ไม่ผ่าน</option><option value="na">ไม่มีเหตุการณ์</option></select><input id="q" type="search" placeholder="ค้นหาในมิตินี้" aria-label="ค้นหา"></div>
 <div class="cards" id="list"></div>
 </div>
 </section>
@@ -211,18 +211,20 @@ function calc(it,list){
   const vs=list.filter(Boolean).filter(x=>x.A!==''&&x.A!=null);
   if(!vs.length)return null;
   if(it.ty==='n'){const A=vs.reduce((s,x)=>s+ +x.A,0);return{A,B:null,r:A}}
-  const vb=vs.filter(x=>x.B!==''&&x.B!=null&&+x.B>0);if(!vb.length)return null;
+  const vb=vs.filter(x=>x.B!==''&&x.B!=null&&+x.B>0);
+  if(!vb.length)return vs.some(x=>x.B!==''&&x.B!=null&&+x.B===0)?{A:0,B:0,r:null,na:true}:null;
   const B=vb.reduce((s,x)=>s+ +x.B,0),A=vb.reduce((s,x)=>s+ +x.A,0);
   return{A,B,r:A*100/B};
 }
 function pass(it,r){const e=1e-9;if(it.c==='>=')return r>=it.lo-e;if(it.c==='<=')return r<=it.lo+e;if(it.c==='=')return Math.abs(r-it.lo)<e;return r>=it.lo-e&&r<=it.hi+e}
 function months(){return TM.map((_,i)=>mkey(ui.fy,i))}
-function res(it){const ms=ui.per==='all'?months():[ui.per];const c=calc(it,ms.map(m=>getV(it.id,m)));if(!c)return{s:'none'};return{...c,s:pass(it,c.r)?'ok':'bad'}}
+function res(it){const ms=ui.per==='all'?months():[ui.per];const c=calc(it,ms.map(m=>getV(it.id,m)));if(!c)return{s:'none'};return{...c,s:st(it,c)}}
+function st(it,c){return !c?'none':c.na?'na':pass(it,c.r)?'ok':'bad'}
 function fmt(x,ty){if(x==null)return'–';return ty==='n'?String(x):(Math.round(x*100)/100).toLocaleString('th-TH')+'%'}
-const SL={ok:'ผ่าน',bad:'ไม่ผ่าน',none:'ยังไม่กรอก'};
+const SL={ok:'ผ่าน',bad:'ไม่ผ่าน',none:'ยังไม่กรอก',na:'ไม่มีเหตุการณ์'};
 function D(it){const x=(S.defs||{})[it.id]||{};const f=(k,v)=>(x[k]||'').trim()||v;return{mean:f('mean',it.def),a:f('a',it.a),b:f('b',it.b||''),more:f('more',it.src),warn:f('warn',it.note||NOTES[it.id]||'')}}
 function owner(d){return S.own[d-1]||'(ยังไม่กำหนด)'}
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+function toast(t){const e=$('toast');(document.querySelector('dialog[open]')||document.body).appendChild(e);e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
 function curDim(){const m=location.hash.match(/^#dim-([1-6])$/);return m?+m[1]:0}
 function saveUI(){ls.set(KU,{who:ui.who})}
 
@@ -280,7 +282,7 @@ function render(){
   $('dhd').style.background=DC[d-1];
   $('dName').textContent=`มิติที่ ${d} ${DIMS[d-1]}`;
   $('dOwn').textContent='ผู้รับผิดชอบ: '+owner(d)+(ui.who&&owner(d)===ui.who?' (ของฉัน)':'');
-  {const g=R.filter(x=>x.it.d===d),o=g.filter(x=>x.s==='ok').length,b=g.filter(x=>x.s==='bad').length;$('dKs').innerHTML=`<div>กรอกแล้ว<b>${o+b}/${g.length}</b></div><div class="k-ok">ผ่าน<b>${o}</b></div><div class="k-bad">ไม่ผ่าน<b>${b}</b></div><div>ยังไม่กรอก<b>${g.length-o-b}</b></div>`}
+  {const g=R.filter(x=>x.it.d===d),o=g.filter(x=>x.s==='ok').length,b=g.filter(x=>x.s==='bad').length,na=g.filter(x=>x.s==='na').length;$('dKs').innerHTML=`<div>กรอกแล้ว<b>${o+b+na}/${g.length}</b></div><div class="k-ok">ผ่าน<b>${o}</b></div><div class="k-bad">ไม่ผ่าน<b>${b}</b></div><div>ยังไม่กรอก<b>${g.length-o-b-na}</b></div>`}
   const q=ui.q.trim().toLowerCase();
   const g=R.filter(x=>x.it.d===d&&(!ui.st||x.s===ui.st)&&(!q||(x.it.name+x.it.id).toLowerCase().includes(q)));
   $('list').style.setProperty('--dc',DC[d-1]);$('list').innerHTML=g.map(x=>`<button class="card ${x.s}" data-id="${x.it.id}"><div class="t"><b>${x.it.id}</b> ${esc(x.it.name)}</div><div class="m"><span>เป้า ${esc(x.it.tgt)}</span><span class="val">${fmt(x.r,x.it.ty)}</span></div><div class="m"><span>${x.it.ty==='n'?'จำนวน':'A '+(x.A??'–')+' / B '+(x.B??'–')}</span><span class="tag ${x.s}">${x.s==='none'?'กรอกข้อมูล':SL[x.s]}</span></div></button>`).join('')||'<div class="empty">ไม่พบตัวชี้วัดตามตัวกรอง</div>';
@@ -289,9 +291,9 @@ function render(){
 function openD(id,mm){
   const it=items.find(x=>x.id===id),ms=months(),m=mm||(ui.per!=='all'?ui.per:(ms.includes(lastM())?lastM():ms[0]));
   $('dT').innerHTML=`<span class="k">มิติที่ ${it.d} · ข้อ ${it.no} · ผู้รับผิดชอบ ${esc(owner(it.d))}</span>${esc(it.name)}`;
-  const v=getV(id,m)||{},df=D(it),c0=calc(it,[getV(id,m)]),r=c0?{...c0,s:pass(it,c0.r)?'ok':'bad'}:{s:'none'},cy=calc(it,ms.map(x=>getV(id,x)));
-  const tr=ms.map(mm=>{const c=calc(it,[getV(id,mm)]);return{c,s:c?(pass(it,c.r)?'ok':'bad'):'',cur:mm===m}});
-  const mx=Math.max(1,...tr.map(x=>x.c?Math.abs(x.c.r):0),it.hi||it.lo||0);
+  const v=getV(id,m)||{},df=D(it),c0=calc(it,[getV(id,m)]),r=c0?{...c0,s:st(it,c0)}:{s:'none'},cy=calc(it,ms.map(x=>getV(id,x)));
+  const tr=ms.map(mm=>{const c=calc(it,[getV(id,mm)]);return{c,s:c?st(it,c):'',cur:mm===m}});
+  const mx=Math.max(1,...tr.map(x=>x.c&&x.c.r!=null?Math.abs(x.c.r):0),it.hi||it.lo||0);
   const logs=(S.log||[]).filter(l=>l.id===id).slice(-6).reverse();
   $('dB').innerHTML=`
   <div class="mrow"><label class="fl" for="iM">เดือนที่กรอก</label><select id="iM">${ms.map((x,k)=>`<option value="${x}"${x===m?' selected':''}>${TM[k]} ${x.slice(2,4)}${getV(id,x)?' ✓':''}</option>`).join('')}</select></div>
@@ -311,17 +313,18 @@ function openD(id,mm){
    ${df.warn?`<dt>ข้อสังเกต / ข้อควรระวัง</dt><dd class="warn">${esc(df.warn)}</dd>`:''}
   </dl>
   </details>
-  <div><span class="fl">แนวโน้มรายเดือน ปีงบ ${ui.fy}</span><div class="tr">${tr.map(x=>`<i class="${x.s}${x.cur?' cur':''}" style="height:${x.c?Math.max(4,Math.abs(x.c.r)/mx*100):0}%" title="${x.c?fmt(x.c.r,it.ty):''}"></i>`).join('')}</div><div class="trl">${TM.map(t=>`<span>${t}</span>`).join('')}</div></div>
+  <div><span class="fl">แนวโน้มรายเดือน ปีงบ ${ui.fy}</span><div class="tr">${tr.map(x=>`<i class="${x.s}${x.cur?' cur':''}" style="height:${x.c?(x.c.r==null?4:Math.max(4,Math.abs(x.c.r)/mx*100)):0}%" title="${x.c?fmt(x.c.r,it.ty):''}"></i>`).join('')}</div><div class="trl">${TM.map(t=>`<span>${t}</span>`).join('')}</div></div>
   <div><span class="fl">ประวัติการบันทึก</span>${logs.length?`<ul class="log">${logs.map(l=>`<li>${esc(l.who)} · ${esc(l.m)} · A ${esc(l.A)}${l.B!=null&&l.B!==''?' / B '+esc(l.B):''} · ${new Date(l.t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}</li>`).join('')}</ul>`:'<div class="def">ยังไม่มี</div>'}</div>`;
   if(!$('dlg').open)$('dlg').showModal();
-  const live=()=>{const c=calc(it,[{A:$('iA')?.value,B:$('iB')?.value}]);const s=c?(pass(it,c.r)?'ok':'bad'):'none';$('rV').textContent=fmt(c?.r,it.ty);$('rT').className='tag '+s;$('rT').textContent=SL[s];$('planBox').hidden=s!=='bad'};
+  const live=()=>{const c=calc(it,[{A:$('iA')?.value,B:$('iB')?.value}]);const s=st(it,c);$('rV').textContent=fmt(c?.r,it.ty);$('rT').className='tag '+s;$('rT').textContent=SL[s];$('planBox').hidden=s!=='bad'};
   $('iM').addEventListener('change',e=>openD(id,e.target.value));
   $('iA')?.addEventListener('input',live);$('iB')?.addEventListener('input',live);
   $('bSave').addEventListener('click',()=>{
     if(!ui.who){toast('กรุณาเลือกชื่อ "ฉันคือ" ด้านบนก่อนบันทึก');return}
     const how=$('iH').value;
     const A=$('iA').value,B=$('iB')?.value??null;
-    if(A!==''&&it.ty==='p'&&(B===''||+B<=0)){toast('กรุณากรอก B ให้มากกว่า 0');return}
+    if(A!==''&&it.ty==='p'&&B===''){toast('กรุณากรอก B ด้วย (ถ้าไม่มีเหตุการณ์ในเดือนนี้ ให้ใส่ A = 0 และ B = 0)');return}
+    if(A!==''&&it.ty==='p'&&+B===0&&+A>0){toast('B เป็น 0 ได้เฉพาะเมื่อ A เป็น 0 (ไม่มีเหตุการณ์)');return}
     send({who:ui.who,id,m,data:true,A,B,plan:$('planBox').hidden?'':$('iP').value,how});
     $('dlg').close();toast('บันทึกแล้ว');
   });
