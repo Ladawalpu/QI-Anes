@@ -74,8 +74,8 @@ h1,h2,h3,button,select,.big,.kv b,.val,.tag,.me,.fl,.dfl dt,.dt .hd small,.dhd p
 .ks div:last-child{border:0}
 .ks b{font:600 17px/1.2 Prompt,system-ui,sans-serif;color:var(--ink)}
 .ks .k-ok b{color:var(--ok)}.ks .k-bad b{color:var(--bad)}
-.dks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:420px;margin-top:4px}
-.dks div{background:#fff;border-radius:10px;padding:6px 4px;text-align:center;font-size:13px;color:#444}
+.dks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:520px;margin-top:4px}
+.dks div{background:#fff;border-radius:10px;padding:6px 2px;text-align:center;font-size:13px;color:#444;white-space:nowrap}
 .dks b{display:block;font:600 20px/1.2 Prompt,system-ui,sans-serif;color:#222}.dks .k-ok b{color:var(--ok)}.dks .k-bad b{color:var(--bad)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 30px}
 .smp{font-size:13px;color:var(--mute);padding:4px 0}
@@ -270,13 +270,13 @@ function render(){
   $('home').hidden=!!d;$('dimv').hidden=!d;
   if(!d){
     $('dims').innerHTML=DIMS.map((n,i)=>{const g=R.filter(x=>x.it.d===i+1),o=g.filter(x=>x.s==='ok').length,b=g.filter(x=>x.s==='bad').length,t=g.length;
-      return `<button class="dt" data-d="${i+1}"><div class="hd" style="background:${DC[i]}"><div><small>มิติที่ ${i+1}</small><h3>${esc(n)}</h3></div><div class="sc"><small>ผ่าน</small><b>${o}/${t}</b></div></div><div class="bd"><div class="ow">${esc(owner(i+1))}${ui.who&&owner(i+1)===ui.who?'<span class="me">ของฉัน</span>':''}</div><div class="pb"><i style="width:${o/t*100}%;background:var(--ok)"></i><i style="width:${b/t*100}%;background:var(--bad)"></i></div>${ks(o,b,t)}</div></button>`}).join('');
+      return `<button class="dt" data-d="${i+1}"><div class="hd" style="background:${DC[i]}"><div><small>มิติที่ ${i+1}</small><h3>${esc(n)}</h3></div><div class="sc"><small>ผ่าน</small><b>${o}/${t}</b></div></div><div class="bd"><div class="ow">${esc(owner(i+1))}${ui.who&&owner(i+1)===ui.who?'<span class="me">ของฉัน</span>':''}</div><div class="pb"><i style="width:${o/t*100}%;background:var(--ok)"></i><i style="width:${b/t*100}%;background:var(--bad)"></i></div></div></button>`}).join('');
     return;
   }
   $('dhd').style.background=DC[d-1];
   $('dName').textContent=`มิติที่ ${d} ${DIMS[d-1]}`;
   $('dOwn').textContent='ผู้รับผิดชอบ: '+owner(d)+(ui.who&&owner(d)===ui.who?' (ของฉัน)':'');
-  {const g=R.filter(x=>x.it.d===d),o=g.filter(x=>x.s==='ok').length,b=g.filter(x=>x.s==='bad').length;$('dKs').innerHTML=`<div class="k-ok">ผ่าน<b>${o}/${g.length}</b></div><div class="k-bad">ไม่ผ่าน<b>${b}</b></div><div>ยังไม่กรอก<b>${g.length-o-b}</b></div>`}
+  {const g=R.filter(x=>x.it.d===d),o=g.filter(x=>x.s==='ok').length,b=g.filter(x=>x.s==='bad').length;$('dKs').innerHTML=`<div>กรอกแล้ว<b>${o+b}/${g.length}</b></div><div class="k-ok">ผ่าน<b>${o}</b></div><div class="k-bad">ไม่ผ่าน<b>${b}</b></div><div>ยังไม่กรอก<b>${g.length-o-b}</b></div>`}
   const q=ui.q.trim().toLowerCase();
   const g=R.filter(x=>x.it.d===d&&(!ui.st||x.s===ui.st)&&(!q||(x.it.name+x.it.id).toLowerCase().includes(q)));
   $('list').innerHTML=g.map(x=>`<button class="card ${x.s}" data-id="${x.it.id}"><div class="t"><b>${x.it.id}</b> ${esc(x.it.name)}</div><div class="m"><span>เป้า ${esc(x.it.tgt)}</span><span class="val">${fmt(x.r,x.it.ty)}</span></div><div class="m"><span>${x.it.ty==='n'?'จำนวน':'A '+(x.A??'–')+' / B '+(x.B??'–')}</span><span class="tag ${x.s}">${SL[x.s]}</span></div></button>`).join('')||'<div class="empty">ไม่พบตัวชี้วัดตามตัวกรอง</div>';
