@@ -11,17 +11,18 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-180.png">
 <meta name="theme-color" content="#e8d8fb">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--y:#ffe100;--t:#16e3dc;--r:#e51ad3;--lv:#e8d8fb;--ol:#2b0b38;--bg:light-dark(#faf7ff,#17151c);--card:light-dark(#fff,#212427);--ink:light-dark(#222,#eef0f1);--mute:light-dark(#62666c,#a2a8ae);--line:light-dark(#e3dcf0,#35323c);--none:light-dark(#c9c6bd,#4a4e54);--ok:light-dark(#1f9c90,#3fd0c1);--bad:light-dark(#d93a4b,#ff6f7d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,system-ui,sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit;color:inherit}
 button,select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
 :focus-visible{outline:3px solid var(--t);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-h1,h2,h3{line-height:1.15;margin:0;font-weight:700}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:600}
+h1,h2,h3,button,select,.big,.kv b,.val,.tag,.me,.fl,.dfl dt,.dt .hd small,.dhd p{font-family:Prompt,system-ui,sans-serif}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -50,7 +51,7 @@ h1,h2,h3{line-height:1.15;margin:0;font-weight:700}
 
 <style>
 .hero{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;padding:22px 0 6px}
-.big{font-size:clamp(46px,11vw,76px);font-weight:700;line-height:1}
+.big{font-size:clamp(46px,11vw,76px);font-weight:600;line-height:1}
 .big small{font-size:.32em;color:var(--mute);font-weight:500}
 .kv{font-size:14px;color:var(--mute)}.kv b{display:block;font-size:26px;color:var(--ink)}
 .sbar{flex:1 1 100%;display:flex;height:14px;border-radius:8px;overflow:hidden;background:var(--none);border:2px solid var(--ol)}
@@ -98,7 +99,7 @@ h1,h2,h3{line-height:1.15;margin:0;font-weight:700}
 .card.ok{border-left-color:var(--ok)}.card.bad{border-left-color:var(--bad)}
 .card .t{font-size:15px;line-height:1.4}
 .card .m{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);gap:8px}
-.val{font-size:22px;font-weight:700;color:var(--ink)}
+.val{font-size:22px;font-weight:600;color:var(--ink)}
 .tag{font-size:12px;font-weight:600;border-radius:20px;padding:2px 9px;background:var(--none);color:#fff;white-space:nowrap}
 .tag.ok{background:var(--ok)}.tag.bad{background:var(--bad)}
 .empty{color:var(--mute);padding:30px 0;text-align:center}
@@ -120,7 +121,7 @@ dialog::backdrop{background:#0009}
 .db{padding:14px 16px 20px;display:flex;flex-direction:column;gap:16px}
 .def{font-size:15px;color:var(--mute)}.def b{color:var(--ink)}
 .dfl{margin:0;display:grid;gap:2px 0;font-size:15px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
-.dfl dt{font-size:13px;font-weight:700;color:var(--mute);margin-top:8px}.dfl dt:first-child{margin-top:0}
+.dfl dt{font-size:13px;font-weight:600;color:var(--mute);margin-top:8px}.dfl dt:first-child{margin-top:0}
 .dfl dd{margin:0;line-height:1.5;white-space:pre-line}.dfl .warn{border-left:4px solid var(--bad);padding-left:10px}
 .ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ab label{display:flex;flex-direction:column;gap:4px;font-size:14px}
@@ -135,7 +136,7 @@ textarea{width:100%;min-height:84px;border:2px solid var(--line);border-radius:1
 .trl{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;font-size:11px;color:var(--mute);text-align:center}
 .log{font-size:13px;color:var(--mute);margin:0;padding-left:18px}
 .ro{font-size:14px;background:var(--bg);border-radius:12px;padding:10px 12px;color:var(--mute)}
-.pri{background:var(--t);color:#1a1a1a;border-color:var(--ol);font-weight:700}
+.pri{background:var(--t);color:#1a1a1a;border-color:var(--ol);font-weight:600}
 .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .sets label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;font-size:15px;margin-bottom:8px}
 .sets input{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
