@@ -145,7 +145,7 @@ textarea{width:100%;min-height:84px;border:2px solid var(--line);border-radius:1
 </style>
 <style>
 @media(max-width:640px){
-.top{padding-bottom:12px}
+.top{padding-top:calc(26px + env(safe-area-inset-top));padding-bottom:12px}
 .brand{gap:10px}.brand img{width:42px;height:42px;border-radius:11px;border-width:2px}
 .brand h1{font-size:18px}.brand div span{font-size:12px}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
