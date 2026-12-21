@@ -99,7 +99,8 @@ h1,h2,h3,button,select,.big,.kv b,.val,.tag,.me,.fl,.dfl dt,.dt .hd small,.dhd p
 .fbar input{flex:1 1 180px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px;padding-bottom:50px}
 .card{background:var(--card);border:2px solid var(--line);border-left:8px solid var(--none);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;text-align:left;min-height:auto}
-.card.ok{border-left-color:var(--ok)}.card.bad{border-left-color:var(--bad)}
+.card,.card.ok,.card.bad{border-left-color:var(--dc,var(--none));background:color-mix(in srgb,var(--dc,#fff) 9%,var(--card))}
+.card .tag.none{background:var(--dc,var(--none));color:#222}
 .card .t{font-size:15px;line-height:1.4}
 .card .m{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);gap:8px}
 .val{font-size:22px;font-weight:600;color:var(--ink)}
@@ -127,8 +128,10 @@ dialog::backdrop{background:#0009}
 .dfl dt{font-size:13px;font-weight:600;color:var(--mute);margin-top:8px}.dfl dt:first-child{margin-top:0}
 .dfl dd{margin:0;line-height:1.5;white-space:pre-line}.dfl .warn{border-left:4px solid var(--bad);padding-left:10px}
 .ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ab label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.ab label{display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:14px}
 .ab input{min-height:50px;font-size:20px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}
+.dfd summary{cursor:pointer;font:600 15px Prompt,system-ui,sans-serif;padding:6px 0;list-style-position:inside}.dfd[open] summary{margin-bottom:6px}
+.mrow{display:flex;flex-direction:column;gap:4px}.mrow select{min-height:50px;font-size:17px;border-color:var(--ol);font-weight:500}
 .res{display:flex;align-items:center;gap:14px;background:var(--bg);border-radius:14px;padding:12px 14px;border:2px solid var(--line)}
 .res .val{font-size:34px}.res .f{font-size:13px;color:var(--mute);flex:1}
 textarea{width:100%;min-height:84px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:16px;resize:vertical}
@@ -154,7 +157,7 @@ textarea{width:100%;min-height:84px;border:2px solid var(--line);border-radius:1
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
 .ctl label:first-child{grid-column:1/-1}
 .ctl label{font-size:12px}
-.top select{min-height:40px;padding:0 10px;border-width:2px;width:100%}
+.top select{min-height:50px;padding:0 12px;border-width:2px;width:100%}
 .hero{gap:6px 18px;padding:14px 0 4px}
 .big{font-size:40px}.big small{font-size:14px}
 .kv{font-size:12px}.kv b{font-size:20px}
@@ -199,6 +202,8 @@ let Q=ls.get(KQ,[]);
 const ui=Object.assign({who:'',fy:0,per:'all',st:'',q:''},ls.get(KU,{}));
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lastM(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return (d.getFullYear()+543)+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function fyOf(k){const y=+k.slice(0,4),m=+k.slice(5);return m>=10?y+1:y}
 function nowFY(){const d=new Date();return d.getFullYear()+543+(d.getMonth()>=9?1:0)}
 function mkey(fy,i){const y=fy-1+(i>=3?1:0);return y+'-'+String((i+9)%12+1).padStart(2,'0')}
 function getV(id,m){return S.v[id+'|'+m]}
@@ -278,17 +283,24 @@ function render(){
   {const g=R.filter(x=>x.it.d===d),o=g.filter(x=>x.s==='ok').length,b=g.filter(x=>x.s==='bad').length;$('dKs').innerHTML=`<div>กรอกแล้ว<b>${o+b}/${g.length}</b></div><div class="k-ok">ผ่าน<b>${o}</b></div><div class="k-bad">ไม่ผ่าน<b>${b}</b></div><div>ยังไม่กรอก<b>${g.length-o-b}</b></div>`}
   const q=ui.q.trim().toLowerCase();
   const g=R.filter(x=>x.it.d===d&&(!ui.st||x.s===ui.st)&&(!q||(x.it.name+x.it.id).toLowerCase().includes(q)));
-  $('list').innerHTML=g.map(x=>`<button class="card ${x.s}" data-id="${x.it.id}"><div class="t"><b>${x.it.id}</b> ${esc(x.it.name)}</div><div class="m"><span>เป้า ${esc(x.it.tgt)}</span><span class="val">${fmt(x.r,x.it.ty)}</span></div><div class="m"><span>${x.it.ty==='n'?'จำนวน':'A '+(x.A??'–')+' / B '+(x.B??'–')}</span><span class="tag ${x.s}">${SL[x.s]}</span></div></button>`).join('')||'<div class="empty">ไม่พบตัวชี้วัดตามตัวกรอง</div>';
+  $('list').style.setProperty('--dc',DC[d-1]);$('list').innerHTML=g.map(x=>`<button class="card ${x.s}" data-id="${x.it.id}"><div class="t"><b>${x.it.id}</b> ${esc(x.it.name)}</div><div class="m"><span>เป้า ${esc(x.it.tgt)}</span><span class="val">${fmt(x.r,x.it.ty)}</span></div><div class="m"><span>${x.it.ty==='n'?'จำนวน':'A '+(x.A??'–')+' / B '+(x.B??'–')}</span><span class="tag ${x.s}">${SL[x.s]}</span></div></button>`).join('')||'<div class="empty">ไม่พบตัวชี้วัดตามตัวกรอง</div>';
 }
 
-function openD(id){
-  const it=items.find(x=>x.id===id),m=ui.per;
+function openD(id,mm){
+  const it=items.find(x=>x.id===id),ms=months(),m=mm||(ui.per!=='all'?ui.per:(ms.includes(lastM())?lastM():ms[0]));
   $('dT').innerHTML=`<span class="k">มิติที่ ${it.d} · ข้อ ${it.no} · ผู้รับผิดชอบ ${esc(owner(it.d))}</span>${esc(it.name)}`;
-  const v=m==='all'?null:(getV(id,m)||{}),r=res(it),df=D(it);
-  const tr=months().map(mm=>{const c=calc(it,[getV(id,mm)]);return{c,s:c?(pass(it,c.r)?'ok':'bad'):'',cur:mm===m}});
+  const v=getV(id,m)||{},df=D(it),c0=calc(it,[getV(id,m)]),r=c0?{...c0,s:pass(it,c0.r)?'ok':'bad'}:{s:'none'},cy=calc(it,ms.map(x=>getV(id,x)));
+  const tr=ms.map(mm=>{const c=calc(it,[getV(id,mm)]);return{c,s:c?(pass(it,c.r)?'ok':'bad'):'',cur:mm===m}});
   const mx=Math.max(1,...tr.map(x=>x.c?Math.abs(x.c.r):0),it.hi||it.lo||0);
   const logs=(S.log||[]).filter(l=>l.id===id).slice(-6).reverse();
   $('dB').innerHTML=`
+  <div class="mrow"><label class="fl" for="iM">เดือนที่กรอก</label><select id="iM">${ms.map((x,k)=>`<option value="${x}"${x===m?' selected':''}>${TM[k]} ${x.slice(2,4)}${getV(id,x)?' ✓':''}</option>`).join('')}</select></div>
+  <div class="ab"><label>A · ${esc(df.a)}<input id="iA" type="number" inputmode="decimal" min="0" step="any" value="${esc(v.A??'')}"></label>${it.ty==='n'?'':`<label>B · ${esc(df.b)}<input id="iB" type="number" inputmode="decimal" min="0" step="any" value="${esc(v.B??'')}"></label>`}</div>
+  <div class="res"><span class="val" id="rV">${fmt(r.r,it.ty)}</span><span class="f">ผลเดือนนี้${cy?`<br>รวมทั้งปีงบ: ${fmt(cy.r,it.ty)}`:''}</span><span class="tag ${r.s}" id="rT">${SL[r.s]}</span></div>
+  <div id="planBox" ${r.s==='bad'?'':'hidden'}><label class="fl" for="iP">สาเหตุ / แผนพัฒนา <span>(เมื่อไม่ผ่าน)</span></label><textarea id="iP">${esc(S.plan[id+'|'+m]||'')}</textarea></div>
+  <div><label class="fl" for="iH">วิธีนับ / แหล่งข้อมูล <span>(ให้คนอื่นเรียนรู้และทำแทนได้)</span></label><textarea id="iH" rows="5" placeholder="ตัวอย่าง&#10;A นับจาก: สมุดบันทึก / ระบบรายงานความเสี่ยง …&#10;B นับจาก: ฐานข้อมูล Access / สถิติประจำเดือน …&#10;นับเมื่อ: วันที่ 1–5 ของเดือนถัดไป&#10;ระวัง: ไม่นับกรณี …">${esc(S.how[id]||'')}</textarea></div>
+  <div class="row"><button class="pri" id="bSave">บันทึก</button></div>
+  <details class="dfd" open><summary>นิยามและวิธีคิด</summary>
   <dl class="dfl">
    <dt>หมายถึง</dt><dd>${esc(df.mean)}</dd>
    <dt>ตัวตั้ง (A) นับอะไร</dt><dd>${esc(df.a)}</dd>
@@ -298,21 +310,16 @@ function openD(id){
    ${df.more?`<dt>แหล่งข้อมูล</dt><dd>${esc(df.more)}</dd>`:''}
    ${df.warn?`<dt>ข้อสังเกต / ข้อควรระวัง</dt><dd class="warn">${esc(df.warn)}</dd>`:''}
   </dl>
-  ${m==='all'?`<div class="ro">กำลังดูผลรวมทั้งปีงบ ${ui.fy} · เลือกเดือนที่ "ช่วงเวลา" ด้านบนเพื่อกรอกข้อมูล</div>`:
-  `<div class="ab"><label>A · ${esc(df.a)}<input id="iA" type="number" inputmode="decimal" min="0" step="any" value="${esc(v.A??'')}"></label>${it.ty==='n'?'':`<label>B · ${esc(df.b)}<input id="iB" type="number" inputmode="decimal" min="0" step="any" value="${esc(v.B??'')}"></label>`}</div>`}
-  <div class="res"><span class="val" id="rV">${fmt(r.r,it.ty)}</span><span class="f">${m==='all'?'ผลรวมทั้งปี':'ผลเดือนนี้'}</span><span class="tag ${r.s}" id="rT">${SL[r.s]}</span></div>
-  <div id="planBox" ${r.s==='bad'&&m!=='all'?'':'hidden'}><label class="fl" for="iP">สาเหตุ / แผนพัฒนา <span>(เมื่อไม่ผ่าน)</span></label><textarea id="iP">${esc(S.plan[id+'|'+m]||'')}</textarea></div>
-  <div><label class="fl" for="iH">วิธีนับ / แหล่งข้อมูล <span>(ให้คนอื่นเรียนรู้และทำแทนได้)</span></label><textarea id="iH" rows="5" placeholder="ตัวอย่าง&#10;A นับจาก: สมุดบันทึก / ระบบรายงานความเสี่ยง …&#10;B นับจาก: ฐานข้อมูล Access / สถิติประจำเดือน …&#10;นับเมื่อ: วันที่ 1–5 ของเดือนถัดไป&#10;ระวัง: ไม่นับกรณี …">${esc(S.how[id]||'')}</textarea></div>
-  <div class="row"><button class="pri" id="bSave">บันทึก</button></div>
+  </details>
   <div><span class="fl">แนวโน้มรายเดือน ปีงบ ${ui.fy}</span><div class="tr">${tr.map(x=>`<i class="${x.s}${x.cur?' cur':''}" style="height:${x.c?Math.max(4,Math.abs(x.c.r)/mx*100):0}%" title="${x.c?fmt(x.c.r,it.ty):''}"></i>`).join('')}</div><div class="trl">${TM.map(t=>`<span>${t}</span>`).join('')}</div></div>
   <div><span class="fl">ประวัติการบันทึก</span>${logs.length?`<ul class="log">${logs.map(l=>`<li>${esc(l.who)} · ${esc(l.m)} · A ${esc(l.A)}${l.B!=null&&l.B!==''?' / B '+esc(l.B):''} · ${new Date(l.t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}</li>`).join('')}</ul>`:'<div class="def">ยังไม่มี</div>'}</div>`;
-  $('dlg').showModal();
+  if(!$('dlg').open)$('dlg').showModal();
   const live=()=>{const c=calc(it,[{A:$('iA')?.value,B:$('iB')?.value}]);const s=c?(pass(it,c.r)?'ok':'bad'):'none';$('rV').textContent=fmt(c?.r,it.ty);$('rT').className='tag '+s;$('rT').textContent=SL[s];$('planBox').hidden=s!=='bad'};
+  $('iM').addEventListener('change',e=>openD(id,e.target.value));
   $('iA')?.addEventListener('input',live);$('iB')?.addEventListener('input',live);
   $('bSave').addEventListener('click',()=>{
     if(!ui.who){toast('กรุณาเลือกชื่อ "ฉันคือ" ด้านบนก่อนบันทึก');return}
     const how=$('iH').value;
-    if(m==='all'){send({who:ui.who,id,m:'',how});$('dlg').close();toast('บันทึกวิธีนับแล้ว');return}
     const A=$('iA').value,B=$('iB')?.value??null;
     if(A!==''&&it.ty==='p'&&(B===''||+B<=0)){toast('กรุณากรอก B ให้มากกว่า 0');return}
     send({who:ui.who,id,m,data:true,A,B,plan:$('planBox').hidden?'':$('iP').value,how});
@@ -341,7 +348,7 @@ addEventListener('hashchange',render);
 $('list').onclick=e=>{const c=e.target.closest('.card');if(c)openD(c.dataset.id)};
 $('dX').onclick=()=>$('dlg').close();
 
-ui.fy=nowFY();
+{const lm=lastM();ui.fy=fyOf(lm);ui.per=lm}
 initCtl();render();load();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSync>60000)load()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
