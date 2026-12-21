@@ -1,5 +1,5 @@
 // เปลี่ยนเลขเวอร์ชันทุกครั้งที่แก้ไฟล์ index.html เพื่อให้เครื่องผู้ใช้โหลดของใหม่
-const CACHE = 'qi-anes-v13';
+const CACHE = 'qi-anes-v14';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-180.png'];
 
 self.addEventListener('install', e => {

@@ -283,7 +283,7 @@ function render(){
   {const g=R.filter(x=>x.it.d===d),o=g.filter(x=>x.s==='ok').length,b=g.filter(x=>x.s==='bad').length;$('dKs').innerHTML=`<div>กรอกแล้ว<b>${o+b}/${g.length}</b></div><div class="k-ok">ผ่าน<b>${o}</b></div><div class="k-bad">ไม่ผ่าน<b>${b}</b></div><div>ยังไม่กรอก<b>${g.length-o-b}</b></div>`}
   const q=ui.q.trim().toLowerCase();
   const g=R.filter(x=>x.it.d===d&&(!ui.st||x.s===ui.st)&&(!q||(x.it.name+x.it.id).toLowerCase().includes(q)));
-  $('list').style.setProperty('--dc',DC[d-1]);$('list').innerHTML=g.map(x=>`<button class="card ${x.s}" data-id="${x.it.id}"><div class="t"><b>${x.it.id}</b> ${esc(x.it.name)}</div><div class="m"><span>เป้า ${esc(x.it.tgt)}</span><span class="val">${fmt(x.r,x.it.ty)}</span></div><div class="m"><span>${x.it.ty==='n'?'จำนวน':'A '+(x.A??'–')+' / B '+(x.B??'–')}</span><span class="tag ${x.s}">${SL[x.s]}</span></div></button>`).join('')||'<div class="empty">ไม่พบตัวชี้วัดตามตัวกรอง</div>';
+  $('list').style.setProperty('--dc',DC[d-1]);$('list').innerHTML=g.map(x=>`<button class="card ${x.s}" data-id="${x.it.id}"><div class="t"><b>${x.it.id}</b> ${esc(x.it.name)}</div><div class="m"><span>เป้า ${esc(x.it.tgt)}</span><span class="val">${fmt(x.r,x.it.ty)}</span></div><div class="m"><span>${x.it.ty==='n'?'จำนวน':'A '+(x.A??'–')+' / B '+(x.B??'–')}</span><span class="tag ${x.s}">${x.s==='none'?'กรอกข้อมูล':SL[x.s]}</span></div></button>`).join('')||'<div class="empty">ไม่พบตัวชี้วัดตามตัวกรอง</div>';
 }
 
 function openD(id,mm){
