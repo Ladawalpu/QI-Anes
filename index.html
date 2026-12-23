@@ -41,7 +41,7 @@ h1,h2,h3,button,select,.big,.kv b,.val,.tag,.me,.fl,.dfl dt,.dt .hd small,.dhd p
 .top select{background:#fff;color:#222;border-color:var(--ol);font-size:16px;font-family:Sarabun,system-ui,sans-serif;font-weight:500}
 </style>
 <header class="top"><div class="wrap">
-<div class="brand"><img src="icon-192.png" alt=""><div><h1>ตัวชี้วัดคุณภาพการพยาบาลวิสัญญี</h1><span>6 มิติ · 42 ตัวชี้วัด · กองการพยาบาล เล่ม 9 (2568)</span></div></div>
+<div class="brand"><img src="icon-192.png" alt=""><div><h1>ตัวชี้วัดคุณภาพการพยาบาลวิสัญญี</h1><span>6 มิติ · 42 ตัวชี้วัด · <b style="font-weight:inherit;white-space:nowrap">กองการพยาบาล เล่ม 9 (2568)</b></span></div></div>
 <div class="ctl" id="ctl" hidden>
 <label>ฉันคือ<select id="who"></select></label>
 <label>ปีงบประมาณ<select id="fy"></select></label>
@@ -413,7 +413,7 @@ function openEv(id){
 function render(){
   const R=items.map(it=>({it,...res(it)})),d=curDim();
   const pg=d?'dim':location.hash==='#events'?'ev':location.hash==='#results'?'res':'home';
-  document.body.classList.toggle('hm',pg==='home');
+  document.body.classList.toggle('hm',pg==='home'||pg==='ev');
   $('home').hidden=pg!=='home';$('evv').hidden=pg!=='ev';$('resv').hidden=pg!=='res';$('dimv').hidden=!d;$('ctl').hidden=pg==='home'||pg==='ev';
   if(pg==='ev')renderEv();
   if(!d){
