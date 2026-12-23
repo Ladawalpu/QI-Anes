@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="QI วิสัญญี">
 <title>ตัวชี้วัดคุณภาพการพยาบาลวิสัญญี</title>
-<meta name="claude:search" content="A data-entry app for 42 anesthesia nursing quality indicators across six dimensions. The home screen shows six colourful dimension tiles with owner and progress; tapping one opens its indicators, where each person enters numerator and denominator per month, sees pass or fail, notes how it was counted and writes an improvement plan. Similar to a KPI scorecard or quality indicator tracker with a notebook-with-rising-bar-chart icon.">
+<meta name="claude:search" content="A data-entry app for 42 anesthesia nursing quality indicators across six dimensions. The home screen has two choices: record an event, open to everyone, and results by six dimensions, which the responsible team fills in and others view. Each dimension lists its indicators, where the team enters numerator and denominator per month, sees pass or fail, notes how it was counted and writes an improvement plan. Similar to a KPI scorecard or quality indicator tracker with a notebook-with-rising-bar-chart icon.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-180.png">
@@ -42,7 +42,7 @@ h1,h2,h3,button,select,.big,.kv b,.val,.tag,.me,.fl,.dfl dt,.dt .hd small,.dhd p
 </style>
 <header class="top"><div class="wrap">
 <div class="brand"><img src="icon-192.png" alt=""><div><h1>ตัวชี้วัดคุณภาพการพยาบาลวิสัญญี</h1><span>6 มิติ · 42 ตัวชี้วัด · กองการพยาบาล เล่ม 9 (2568)</span></div></div>
-<div class="ctl">
+<div class="ctl" id="ctl" hidden>
 <label>ฉันคือ<select id="who"></select></label>
 <label>ปีงบประมาณ<select id="fy"></select></label>
 <label>ช่วงเวลา<select id="per"></select></label>
@@ -81,13 +81,38 @@ h1,h2,h3,button,select,.big,.kv b,.val,.tag,.me,.fl,.dfl dt,.dt .hd small,.dhd p
 .smp{font-size:13px;color:var(--mute);padding:4px 0}
 .smp button{min-height:32px;font-size:13px;padding:0 10px}
 </style>
-<main id="home" class="wrap">
-
-</div>
-<div class="smp" id="sync" style="padding-top:12px">กำลังโหลดข้อมูล…</div>
+<style>
+.go{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;padding:16px 0 40px}
+.go button{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 14px;align-items:center;text-align:left;padding:18px 16px;border:3px solid var(--ol);border-radius:20px;color:#2b0b38;min-height:132px}
+.go svg{width:76px;height:76px;stroke:#2b0b38;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.go h2{font-size:22px}.go p{margin:4px 0 0;font:500 15px/1.45 Sarabun,system-ui,sans-serif}
+.evh{display:flex;align-items:baseline;gap:8px;margin:18px 0 8px;font-size:16px}.evh i{width:14px;height:14px;border-radius:5px;border:2px solid var(--ol);flex:none;align-self:center}
+.evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
+.ev{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:2px solid var(--ol);color:#222;padding:12px 14px;font-weight:500;font-size:15px;line-height:1.4;min-height:62px}
+.ev b{font-weight:600}.ev .c{flex:none;background:#fff;border-radius:20px;padding:2px 10px;font-size:12px}
+.tip{font-size:14px;color:var(--mute);margin:12px 0 0}
+.my{list-style:none;margin:8px 0 50px;padding:0;display:grid;gap:8px}.my li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px;font-size:14px}.my .x{opacity:.55;text-decoration:line-through}.my button{flex:none;font-size:13px}
+.ff{display:grid;gap:14px}.ff .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ff input,.ff select{width:100%;min-height:50px;font:500 16px Sarabun,system-ui,sans-serif;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);-webkit-appearance:none;appearance:none}
+.ff select{background:#fff url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22%232b0b38%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%206l4-4%204%204M4%2010l4%204%204-4%22/%3E%3C/svg%3E") right 12px center/16px no-repeat;padding-right:38px;color:#222}.ro{border:2px solid var(--line)}.evbox{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:14px;background:color-mix(in srgb,var(--dc,#fff) 35%,var(--card));border-radius:12px;padding:10px 12px}
+</style>
+<div class="wrap smp" id="sync" style="padding:12px 16px 8px">กำลังโหลดข้อมูล…</div>
+<main id="home" class="wrap"><div class="go">
+<button id="goE" style="background:#fbe3f8"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="8" width="30" height="35" rx="5" fill="#fff"/><path d="M18 8a6 6 0 0 1 12 0v3H18z" fill="#a6ebe7"/><path d="M17 21h14M17 28h9"/><circle cx="33" cy="35" r="9" fill="#fdeda6"/><path d="M33 31v8M29 35h8"/></svg><div><h2>บันทึกเหตุการณ์</h2><p>ทุกคนบันทึกได้ เมื่อพบเหตุการณ์ตามตัวชี้วัด</p></div></button>
+<button id="goR" style="background:#e6dcfb"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="28" width="8" height="14" rx="2" fill="#a6ebe7"/><rect x="18" y="21" width="8" height="21" rx="2" fill="#cfeeb4"/><rect x="30" y="14" width="8" height="28" rx="2" fill="#f7c3ef"/><path d="M4 42h40M6 20C16 18 26 13 36 5M29 5h8v7" fill="none"/></svg><div><h2>ผลลัพธ์ 6 มิติ</h2><p>ทุกคนดูได้ ทีมรับผิดชอบเป็นผู้กรอกและแก้ไข</p></div></button>
+</div></main>
+<section id="evv" class="wrap" hidden>
+<button class="back" id="bkE">← หน้าโฮม</button>
+<h2 style="font-size:22px;margin-top:12px">บันทึกเหตุการณ์</h2>
+<p class="tip" id="evTip">แตะหัวข้อที่ตรงกับเหตุการณ์ การรายงานมีไว้เพื่อเรียนรู้และป้องกัน ไม่ใช่เพื่อหาผู้ผิด</p>
+<div id="evl"></div>
+<div id="myw"><h3 class="evh">บันทึกจากเครื่องนี้</h3><ul class="my" id="my"></ul></div>
+</section>
+<section id="resv" class="wrap" hidden>
+<button class="back" id="bkR">← หน้าโฮม</button>
 <div class="dims" id="dims"></div>
 <div class="tools"><button id="bCsv">ดาวน์โหลดสรุป (CSV)</button><button id="bCopy">คัดลอกผลไป Excel</button><button id="bRe">โหลดข้อมูลใหม่</button></div>
-</main>
+</section>
 
 <style>
 .dhd{border-bottom:4px solid var(--ol);color:#222;padding:14px 0 16px}
@@ -109,7 +134,7 @@ h1,h2,h3,button,select,.big,.kv b,.val,.tag,.me,.fl,.dfl dt,.dt .hd small,.dhd p
 .empty{color:var(--mute);padding:30px 0;text-align:center}
 </style>
 <section id="dimv" hidden>
-<div class="dhd" id="dhd"><div class="wrap"><button class="back" id="back">← หน้าหลัก</button><h2 id="dName"></h2><p id="dOwn"></p><div class="dks" id="dKs"></div></div></div>
+<div class="dhd" id="dhd"><div class="wrap"><button class="back" id="back">← ผลลัพธ์ 6 มิติ</button><h2 id="dName"></h2><p id="dOwn"></p><div class="dks" id="dKs"></div></div></div>
 <div class="wrap">
 <div class="fbar"><select id="st" aria-label="สถานะ"><option value="">ทุกสถานะ</option><option value="none">ยังไม่กรอก</option><option value="ok">ผ่าน</option><option value="bad">ไม่ผ่าน</option><option value="na">ไม่มีเหตุการณ์</option></select><input id="q" type="search" placeholder="ค้นหาในมิตินี้" aria-label="ค้นหา"></div>
 <div class="cards" id="list"></div>
@@ -199,7 +224,7 @@ const DIMS=['ผลลัพธ์ด้านการนำองค์กร'
 const DC=['#a6ebe7','#b5d7fb','#cfeeb4','#fdeda6','#f7c3ef','#d8c8f8'];
 const NOTES={'6.6':'ตัวหาร B = จำนวนครั้งที่เกิดความคลาดเคลื่อนทั้งหมด (ระดับ A–I) ไม่ใช่จำนวนผู้ป่วย','6.7':'ตัวหาร B = จำนวนครั้งที่เกิดความคลาดเคลื่อนทั้งหมด (ระดับ A–I) ไม่ใช่จำนวนผู้ป่วย','6.9':'ตัวหาร B = จำนวนครั้งที่พลัดตกหกล้มทั้งหมด (ระดับ A–I) ไม่ใช่จำนวนผู้ป่วย','4.3':'นับ A และ B ณ วันที่ 30 กันยายน'};
 const TM=['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
-const KC='qi-anes-cache',KQ='qi-anes-queue',KU='qi-anes-ui';
+const KC='qi-anes-cache',KQ='qi-anes-queue',KU='qi-anes-ui',KE='qi-anes-myev';
 const items=QI.map(r=>({id:r[0]+'.'+r[1],d:r[0],no:r[1],name:r[2],def:r[3],tgt:r[4],c:r[5],lo:r[6],hi:r[7],ty:r[8],a:r[9],b:r[10],src:r[11]||'',note:r[12]||''}));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let S=ls.get(KC,{own:[],users:[],v:{},how:{},plan:{},log:[]});
@@ -231,6 +256,35 @@ function D(it){const x=(S.defs||{})[it.id]||{};const f=(k,v)=>(x[k]||'').trim()|
 function owner(d){return S.own[d-1]||'(ยังไม่กำหนด)'}
 function toast(t){const e=$('toast');(document.querySelector('dialog[open]')||document.body).appendChild(e);e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
 function curDim(){const m=location.hash.match(/^#dim-([1-6])$/);return m?+m[1]:0}
+
+// ---------- บันทึกเหตุการณ์: ชื่อหัวข้อ และตัวเลือกประเภท/สาเหตุ ----------
+const EV={
+ '2.2':['เลื่อนผ่าตัด: ผู้ป่วยไม่พร้อมระงับความรู้สึก',['NPO ไม่ครบเวลา','ไม่ได้งดยาตามแผน','ผล Lab / ผลตรวจไม่พร้อม','ไม่ได้รับการเตรียมก่อนผ่าตัด','อื่นๆ']],
+ '2.3':['เลื่อนผ่าตัด: ยา เวชภัณฑ์ เครื่องมือ หรืออุปกรณ์วิสัญญีไม่พร้อม',['ยา','เวชภัณฑ์','เครื่องมือ / อุปกรณ์','อื่นๆ']],
+ '5.6':['ไม่พร้อมต่อการช่วยชีวิตฉุกเฉิน',['ทีม','สถานที่','อุปกรณ์','ยา']],
+ '5.7':['เหตุไม่พึงประสงค์เรื่องยาเสพติดให้โทษประเภท 2',['หลอดยาหลังใช้สูญหาย','ยาสำรองไม่ครบ','ไม่บันทึกแบบฟอร์มเบิกใช้','ตู้จัดเก็บไม่ล็อก','อื่นๆ']],
+ '6.1':['ผู้ป่วยอยู่ในภาวะคุกคามชีวิต ต้องช่วยฟื้นคืนชีพ',[]],
+ '6.2':['ผู้ป่วยอาการเปลี่ยนแปลงโดยไม่ได้คาดการณ์',['Unplanned ICU','Unexpected Death']],
+ '6.3':['ภาวะแทรกซ้อนจากการระงับความรู้สึก',['ระบบทางเดินหายใจ','ระบบไหลเวียนโลหิต','ระบบประสาท','แพ้ยา / ปฏิกิริยาจากยา','อุณหภูมิกายผิดปกติ','ฟัน / เนื้อเยื่อบาดเจ็บ','อื่นๆ']],
+ '6.4':['ใส่ท่อช่วยหายใจซ้ำในห้องพักฟื้น',[]],
+ '6.5':['เหตุไม่พึงประสงค์ระหว่างส่งต่อหรือเคลื่อนย้าย',['อุปกรณ์ไม่พร้อม / ไม่พอ','อุปกรณ์ฉุกเฉินไม่พร้อมใช้','หน่วยรับเตรียมรับไม่เหมาะสม','อื่นๆ']],
+ '6.6':['ความคลาดเคลื่อนจากการบริหารยา / สารน้ำ',['ผิดชนิด','ผิดคน','ผิดขนาด','ผิดทาง','ผิดเวลา','บันทึกไม่ถูกต้อง','แพ้ยา / ปฏิกิริยาระหว่างยา','อื่นๆ']],
+ '6.7':['ความคลาดเคลื่อนจากการให้เลือด',['ผิดคน','ผิดถุงเลือด','ผิดหมู่เลือด','ผิดชนิดของเลือด']],
+ '6.8':['ระบุตัวผู้ป่วยผิดคน',['ตัวผู้ป่วยไม่ตรงกับเวชระเบียน / ใบสั่งการรักษา','การพยาบาล / แผนการรักษาไม่ตรงกับผู้ป่วย']],
+ '6.9':['พลัดตกหกล้ม',['ในหน่วยงาน / จุดให้บริการ','ห้องน้ำ','ระหว่างเคลื่อนย้าย']],
+ '6.10':['บาดเจ็บจากการจัดท่า ผูกยึด หรือใช้อุปกรณ์',['การจัดท่า','การผูกยึด','อุปกรณ์ / เครื่องมือ']]};
+const EVL=['6.6','6.7','6.9'];
+const EVB=['6.1','6.6','6.7','6.9']; // ข้อที่ตัวหาร B มาจากบันทึกเหตุการณ์ด้วย
+const LV={A:'มีโอกาสเกิดความคลาดเคลื่อน',B:'เกิดแล้ว แต่ยังไม่ถึงผู้ป่วย',C:'ถึงผู้ป่วย แต่ไม่เกิดอันตราย',D:'ถึงผู้ป่วย ต้องเฝ้าระวังเพิ่ม',E:'อันตรายชั่วคราว ต้องรักษา',F:'อันตรายชั่วคราว ต้องนอน รพ. หรือนอนนานขึ้น',G:'อันตรายถาวร',H:'เกือบเสียชีวิต ต้องช่วยชีวิต',I:'เสียชีวิต'};
+let MY=ls.get(KE,[]);
+function evReady(){return !!S.evc}
+function canEdit(){return !!ui.who&&(S.edit||[...S.own,...(S.users||[])]).includes(ui.who)}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function evM(d){return (+d.slice(0,4)+543)+d.slice(4,7)}
+function thD(d){return new Date(d+'T12:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})}
+function mins(a,b){const m=t=>+t.slice(0,2)*60+ +t.slice(3);return (m(b)-m(a)+1440)%1440}
+function isA(x){return x.id==='6.1'?mins(x.t1,x.t2)<=4:EVL.includes(x.id)?x.l>='E':true}
+function bump(x,n){if(!S.evc)return;const k=x.id+'|'+evM(x.d),c=S.evc[k]||(S.evc[k]={a:0,n:0});c.n=Math.max(0,c.n+n);if(isA(x))c.a=Math.max(0,c.a+n)}
 function saveUI(){ls.set(KU,{who:ui.who})}
 
 // ---------- เชื่อมต่อ Google Sheet ----------
@@ -245,15 +299,25 @@ async function load(){
 }
 async function flush(){
   if(busy||!Q.length||!API_URL.startsWith('https://'))return;busy=true;
+  let last=null,denied=false;const skip=new Set();
   try{
-    while(Q.length){
-      const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Q[0])});
-      const j=await r.json();if(!j.ok)throw new Error(j.error||'error');
-      Q.shift();ls.set(KQ,Q);if(!Q.length)apply(j.data);
+    for(;;){
+      const p=Q.find(x=>!skip.has(x));if(!p)break;
+      const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});
+      const j=await r.json();
+      if(!j.ok){
+        const er=String(j.error||'');
+        if(er.includes('unknown action')){skip.add(p);continue} // หลังบ้านยังเป็นรุ่นเก่า เก็บไว้ส่งภายหลัง
+        if(!er.includes('NO_PERMISSION'))throw new Error(er);
+        denied=true;
+      }else last=j.data;
+      Q=Q.filter(x=>x!==p);ls.set(KQ,Q);
     }
+    if(last&&!Q.length&&!denied)apply(last);
     syncNote();
   }catch(e){syncNote()}
   busy=false;
+  if(denied){toast('ชื่อนี้ไม่มีสิทธิ์แก้ไขผลลัพธ์ จึงไม่ได้บันทึกขึ้น Sheet');load()}
 }
 function send(p){
   // อัปเดตในเครื่องทันที แล้วค่อยส่งขึ้น Sheet
@@ -264,22 +328,64 @@ function send(p){
   if(p.how!==undefined)S.how[p.id]=p.how;
   ls.set(KC,S);Q.push({action:'save',...p});ls.set(KQ,Q);render();syncNote();flush();
 }
+function sendEv(p){
+  MY.unshift({e:p.e,id:p.id,d:p.d,l:p.l,t1:p.t1,t2:p.t2});MY=MY.slice(0,50);ls.set(KE,MY);
+  bump(p,1);ls.set(KC,S);Q.push({action:'event',...p});ls.set(KQ,Q);render();syncNote();flush();
+}
+function cancelEv(e){
+  const x=MY.find(y=>y.e===e);if(!x||x.c)return;
+  x.c=1;ls.set(KE,MY);bump(x,-1);ls.set(KC,S);Q.push({action:'cancelEvent',e});ls.set(KQ,Q);render();syncNote();flush();toast('ยกเลิกแล้ว');
+}
 addEventListener('online',flush);
 
 // ---------- หน้าจอ ----------
 function initCtl(){
   const names=[...new Set([...S.own.filter(Boolean),...(S.users||[])])];
-  $('who').innerHTML='<option value="">— เลือกชื่อ —</option>'+names.map(o=>`<option>${esc(o)}</option>`).join('');
+  $('who').innerHTML='<option value="">ผู้เยี่ยมชม (ดูอย่างเดียว)</option>'+names.map(o=>`<option value="${esc(o)}">${esc(o)}${S.edit&&!S.edit.includes(o)?' (ดูอย่างเดียว)':''}</option>`).join('');
   if(ui.who&&!names.includes(ui.who))$('who').insertAdjacentHTML('beforeend',`<option>${esc(ui.who)}</option>`);
   $('who').value=ui.who;
   const f=nowFY();$('fy').innerHTML=[f-1,f,f+1].map(y=>`<option value="${y}">${y}</option>`).join('');$('fy').value=ui.fy;
   $('per').innerHTML='<option value="all">ทั้งปีงบ (รวม)</option>'+TM.map((t,i)=>`<option value="${mkey(ui.fy,i)}">${t} ${mkey(ui.fy,i).slice(2,4)}</option>`).join('');
   $('per').value=ui.per;
 }
-function ks(o,b,t){return `<div class="ks"><div>กรอกแล้ว<b>${o+b}/${t}</b></div><div class="k-bad">ไม่ผ่าน<b>${b}</b></div><div>ยังไม่กรอก<b>${t-o-b}</b></div></div>`}
+function renderEv(){
+  const m=evM(ymd(new Date()));
+  $('evTip').textContent=evReady()?'แตะหัวข้อที่ตรงกับเหตุการณ์ การรายงานมีไว้เพื่อเรียนรู้และป้องกัน ไม่ใช่เพื่อหาผู้ผิด':'ส่วนนี้จะเปิดใช้ได้เมื่อผู้ดูแลอัปเดต Apps Script (Code.gs) เป็นรุ่นล่าสุด';
+  $('evl').innerHTML=[2,5,6].map(d=>`<h3 class="evh"><i style="background:${DC[d-1]}"></i>มิติที่ ${d} ${DIMS[d-1]}</h3><div class="evs">${Object.keys(EV).filter(k=>+k[0]===d).map(k=>{const c=(S.evc||{})[k+'|'+m];return `<button class="ev" data-id="${k}" style="background:${DC[d-1]}"${evReady()?'':' disabled'}><span><b>${k}</b> ${esc(EV[k][0])}</span>${c&&c.n?`<span class="c">เดือนนี้ ${c.n}</span>`:''}</button>`}).join('')}</div>`).join('');
+  $('myw').hidden=!MY.length;
+  $('my').innerHTML=MY.map(x=>`<li><span class="${x.c?'x':''}">${thD(x.d)} · ${x.id} ${esc(EV[x.id][0])}${x.l?' · ระดับ '+esc(x.l):''}</span>${x.c?'<span>ยกเลิกแล้ว</span>':`<button data-e="${esc(x.e)}">ยกเลิก</button>`}</li>`).join('');
+}
+function openEv(id){
+  const [name,types]=EV[id],df=D(items.find(x=>x.id===id)),t=ymd(new Date());
+  $('dT').innerHTML=`<span class="k">บันทึกเหตุการณ์ · ข้อ ${id}</span>${esc(name)}`;
+  $('dB').innerHTML=`<div class="ff">
+  <div><label class="fl" for="eD">วันที่เริ่มให้ยาระงับความรู้สึก <span>(ถ้าไม่เกี่ยวกับผู้ป่วย ใช้วันที่พบเหตุ)</span></label><input id="eD" type="date" max="${t}" value="${t}"></div>
+  ${EVL.includes(id)?`<div><label class="fl" for="eL">ระดับความรุนแรง <span>(รายงานทุกระดับ รวม near miss)</span></label><select id="eL"><option value="">เลือกระดับ A–I</option>${Object.entries(LV).map(([k,v])=>`<option value="${k}">${k} · ${v}</option>`).join('')}</select></div>`:''}
+  ${id==='6.1'?`<div class="two"><div><label class="fl" for="e1">เวลาที่ตรวจพบ</label><input id="e1" type="time"></div><div><label class="fl" for="e2">เวลาเริ่ม CPR</label><input id="e2" type="time"></div></div><div class="ro" id="eR">ใส่เวลาทั้งสองช่อง แอปจะคำนวณให้ว่าภายใน 4 นาทีหรือไม่</div>`:''}
+  ${types.length?`<div><label class="fl" for="eK">ประเภท / สาเหตุ</label><select id="eK"><option value="">เลือก (ถ้าทราบ)</option>${types.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>`:''}
+  <div><label class="fl" for="eP">สถานที่ / ห้องผ่าตัด <span>(ไม่บังคับ)</span></label><input id="eP" maxlength="80" placeholder="เช่น OR 5, PACU"></div>
+  <div><label class="fl" for="eT">รายละเอียดย่อ <span>(ไม่บังคับ)</span></label><textarea id="eT" maxlength="1000" placeholder="เกิดอะไรขึ้น และแก้ไขอย่างไร&#10;ไม่ใส่ชื่อหรือ HN ผู้ป่วย"></textarea></div>
+  <div><label class="fl" for="eW">ผู้บันทึก <span>(ไม่บังคับ ทีมรับผิดชอบเท่านั้นที่เห็นใน Sheet)</span></label><input id="eW" maxlength="60" value="${esc(ui.who)}"></div></div>
+  <div class="row"><button class="pri" id="eS">บันทึกเหตุการณ์</button></div>
+  <details class="dfd"><summary>นิยาม: อะไรนับ อะไรไม่นับ</summary><dl class="dfl"><dt>หมายถึง</dt><dd>${esc(df.mean)}</dd>${df.warn?`<dt>ข้อสังเกต / ข้อควรระวัง</dt><dd class="warn">${esc(df.warn)}</dd>`:''}</dl></details>`;
+  $('dlg').showModal();$('dlg').scrollTop=0;
+  const calcT=()=>{const a=$('e1').value,b=$('e2').value;if(!a||!b)return;const n=mins(a,b);$('eR').textContent=n>60?`ห่างกัน ${n} นาที โปรดตรวจเวลาอีกครั้ง`:`ใช้เวลา ${n} นาที · ${n<=4?'ภายใน 4 นาที':'เกิน 4 นาที'}`};
+  $('e1')?.addEventListener('input',calcT);$('e2')?.addEventListener('input',calcT);
+  $('eS').onclick=()=>{
+    const d=$('eD').value,l=$('eL')?.value||'',t1=$('e1')?.value||'',t2=$('e2')?.value||'';
+    if(!d||d>t){toast('กรุณาเลือกวันที่ ไม่เกินวันนี้');return}
+    if($('eL')&&!l){toast('กรุณาเลือกระดับความรุนแรง');return}
+    if($('e1')&&(!t1||!t2)){toast('กรุณาใส่เวลาทั้งสองช่อง');return}
+    const rnd=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    sendEv({e:'ev-'+rnd,id,n:name,d,l,t1,t2,k:$('eK')?.value||'',pl:$('eP').value,dt:$('eT').value,who:$('eW').value});
+    $('dlg').close();toast('บันทึกเหตุการณ์แล้ว ขอบคุณค่ะ');
+  };
+}
 function render(){
   const R=items.map(it=>({it,...res(it)})),d=curDim();
-  $('home').hidden=!!d;$('dimv').hidden=!d;
+  const pg=d?'dim':location.hash==='#events'?'ev':location.hash==='#results'?'res':'home';
+  $('home').hidden=pg!=='home';$('evv').hidden=pg!=='ev';$('resv').hidden=pg!=='res';$('dimv').hidden=!d;$('ctl').hidden=pg==='home'||pg==='ev';
+  if(pg==='ev')renderEv();
   if(!d){
     $('dims').innerHTML=DIMS.map((n,i)=>`<button class="dt" data-d="${i+1}"><div class="hd" style="background:${DC[i]}"><div><small>มิติที่ ${i+1}</small><h3>${esc(n)}</h3></div></div><div class="bd"><div class="ow">${esc(owner(i+1))}${ui.who&&owner(i+1)===ui.who?'<span class="me">ของฉัน</span>':''}</div></div></button>`).join('');
     return;
@@ -290,23 +396,26 @@ function render(){
   {const g=R.filter(x=>x.it.d===d),o=g.filter(x=>x.s==='ok').length,b=g.filter(x=>x.s==='bad').length,na=g.filter(x=>x.s==='na').length;$('dKs').innerHTML=`<div>กรอกแล้ว<b>${o+b+na}/${g.length}</b></div><div class="k-ok">ผ่าน<b>${o}</b></div><div class="k-bad">ไม่ผ่าน<b>${b}</b></div><div>ยังไม่กรอก<b>${g.length-o-b-na}</b></div>`}
   const q=ui.q.trim().toLowerCase();
   const g=R.filter(x=>x.it.d===d&&(!ui.st||x.s===ui.st)&&(!q||(x.it.name+x.it.id).toLowerCase().includes(q)));
-  $('list').style.setProperty('--dc',DC[d-1]);$('list').innerHTML=g.map(x=>`<button class="card ${x.s}" data-id="${x.it.id}"><div class="t"><b>${x.it.id}</b> ${esc(x.it.name)}</div><div class="m"><span>เป้า ${esc(x.it.tgt)}</span><span class="val">${fmt(x.r,x.it.ty)}</span></div><div class="m"><span>${x.it.ty==='n'?'จำนวน':'A '+(x.A??'–')+' / B '+(x.B??'–')}</span><span class="tag ${x.s}">${x.s==='none'?'กรอกข้อมูล':SL[x.s]}</span></div></button>`).join('')||'<div class="empty">ไม่พบตัวชี้วัดตามตัวกรอง</div>';
+  $('list').style.setProperty('--dc',DC[d-1]);$('list').innerHTML=g.map(x=>`<button class="card ${x.s}" data-id="${x.it.id}"><div class="t"><b>${x.it.id}</b> ${esc(x.it.name)}</div><div class="m"><span>เป้า ${esc(x.it.tgt)}</span><span class="val">${fmt(x.r,x.it.ty)}</span></div><div class="m"><span>${x.it.ty==='n'?'จำนวน':'A '+(x.A??'–')+' / B '+(x.B??'–')}</span><span class="tag ${x.s}">${x.s==='none'&&canEdit()?'กรอกข้อมูล':SL[x.s]}</span></div></button>`).join('')||'<div class="empty">ไม่พบตัวชี้วัดตามตัวกรอง</div>';
 }
 
 function openD(id,mm){
   const it=items.find(x=>x.id===id),ms=months(),m=mm||(ui.per!=='all'?ui.per:(ms.includes(lastM())?lastM():ms[0]));
   $('dT').innerHTML=`<span class="k">มิติที่ ${it.d} · ข้อ ${it.no} · ผู้รับผิดชอบ ${esc(owner(it.d))}</span>${esc(it.name)}`;
-  const v=getV(id,m)||{},df=D(it),c0=calc(it,[getV(id,m)]),r=c0?{...c0,s:st(it,c0)}:{s:'none'},cy=calc(it,ms.map(x=>getV(id,x)));
+  const v=getV(id,m)||{},df=D(it),c0=calc(it,[getV(id,m)]),r=c0?{...c0,s:st(it,c0)}:{s:'none'},cy=calc(it,ms.map(x=>getV(id,x))),ed=canEdit(),ec=EV[id]&&evReady()?(S.evc[id+'|'+m]||{a:0,n:0}):null;
+  $('dlg').style.setProperty('--dc',DC[it.d-1]);
   const tr=ms.map(mm=>{const c=calc(it,[getV(id,mm)]);return{c,s:c?st(it,c):'',cur:mm===m}});
   const mx=Math.max(1,...tr.map(x=>x.c&&x.c.r!=null?Math.abs(x.c.r):0),it.hi||it.lo||0);
   const logs=(S.log||[]).filter(l=>l.id===id).slice(-6).reverse();
   $('dB').innerHTML=`
-  <div class="mrow"><label class="fl" for="iM">เดือนที่กรอก</label><select id="iM">${ms.map((x,k)=>`<option value="${x}"${x===m?' selected':''}>${TM[k]} ${x.slice(2,4)}${getV(id,x)?' ✓':''}</option>`).join('')}</select></div>
+  ${ed?'':'<div class="ro">ดูได้อย่างเดียว · ทีมรับผิดชอบเลือกชื่อที่ "ฉันคือ" ก่อน จึงจะกรอกหรือแก้ไขได้</div>'}
+  <div class="mrow"><label class="fl" for="iM">${ed?'เดือนที่กรอก':'เดือน'}</label><select id="iM">${ms.map((x,k)=>`<option value="${x}"${x===m?' selected':''}>${TM[k]} ${x.slice(2,4)}${getV(id,x)?' ✓':''}</option>`).join('')}</select></div>
   <div class="ab"><label>A · ${esc(df.a)}<input id="iA" type="number" placeholder="กรอกข้อมูล A" inputmode="decimal" min="0" step="any" value="${esc(v.A??'')}"></label>${it.ty==='n'?'':`<label>B · ${esc(df.b)}<input id="iB" type="number" placeholder="กรอกข้อมูล B" inputmode="decimal" min="0" step="any" value="${esc(v.B??'')}"></label>`}</div>
+  ${ec?`<div class="evbox"><span>จากบันทึกเหตุการณ์เดือนนี้: <b>A = ${ec.a}${EVB.includes(id)?` · B = ${ec.n}`:''}</b></span>${ed?'<button id="bEv">ใช้ค่านี้</button>':''}</div>`:''}
   <div class="res"><span class="val" id="rV">${fmt(r.r,it.ty)}</span><span class="f">ผลเดือนนี้${cy?`<br>รวมทั้งปีงบ: ${fmt(cy.r,it.ty)}`:''}</span><span class="tag ${r.s}" id="rT">${SL[r.s]}</span></div>
   <div id="planBox" ${r.s==='bad'?'':'hidden'}><label class="fl" for="iP">สาเหตุ / แผนพัฒนา <span>(เมื่อไม่ผ่าน)</span></label><textarea id="iP">${esc(S.plan[id+'|'+m]||'')}</textarea></div>
   <div><label class="fl" for="iH">วิธีนับ / แหล่งข้อมูล <span>(ให้คนอื่นเรียนรู้และทำแทนได้)</span></label><textarea id="iH" rows="5" placeholder="ตัวอย่าง&#10;A นับจาก: สมุดบันทึก / ระบบรายงานความเสี่ยง …&#10;B นับจาก: ฐานข้อมูล Access / สถิติประจำเดือน …&#10;นับเมื่อ: วันที่ 1–5 ของเดือนถัดไป&#10;ระวัง: ไม่นับกรณี …">${esc(S.how[id]||'')}</textarea></div>
-  <div class="row"><button class="pri" id="bSave">บันทึก</button></div>
+  ${ed?'<div class="row"><button class="pri" id="bSave">บันทึก</button></div>':''}
   <details class="dfd" open><summary>นิยามและวิธีคิด</summary>
   <dl class="dfl">
    <dt>หมายถึง</dt><dd>${esc(df.mean)}</dd>
@@ -322,10 +431,12 @@ function openD(id,mm){
   <div><span class="fl">ประวัติการบันทึก</span>${logs.length?`<ul class="log">${logs.map(l=>`<li>${esc(l.who)} · ${esc(l.m)} · A ${esc(l.A)}${l.B!=null&&l.B!==''?' / B '+esc(l.B):''} · ${new Date(l.t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}</li>`).join('')}</ul>`:'<div class="def">ยังไม่มี</div>'}</div>`;
   if(!$('dlg').open)$('dlg').showModal();
   const live=()=>{const c=calc(it,[{A:$('iA')?.value,B:$('iB')?.value}]);const s=st(it,c);$('rV').textContent=fmt(c?.r,it.ty);$('rT').className='tag '+s;$('rT').textContent=SL[s];$('planBox').hidden=s!=='bad'};
+  if(!ed)for(const k of['iA','iB','iP','iH']){const e=$(k);if(e){e.readOnly=true;e.placeholder=e.id==='iH'?'ยังไม่มีข้อมูล':'–'}}
+  $('bEv')?.addEventListener('click',()=>{$('iA').value=ec.a;if($('iB')&&EVB.includes(id))$('iB').value=ec.n;live();toast($('iB')&&!EVB.includes(id)&&!$('iB').value?'ใส่ค่า A แล้ว กรุณากรอก B ต่อ':'ใส่ค่าแล้ว กดบันทึกเพื่อยืนยัน')});
   $('iM').addEventListener('change',e=>openD(id,e.target.value));
   $('iA')?.addEventListener('input',live);$('iB')?.addEventListener('input',live);
-  $('bSave').addEventListener('click',()=>{
-    if(!ui.who){toast('กรุณาเลือกชื่อ "ฉันคือ" ด้านบนก่อนบันทึก');return}
+  $('bSave')?.addEventListener('click',()=>{
+    if(!canEdit()){toast('ชื่อนี้ไม่มีสิทธิ์แก้ไข');return}
     const how=$('iH').value;
     const A=$('iA').value,B=$('iB')?.value??null;
     if(A!==''&&it.ty==='p'&&B===''){toast('กรุณากรอก B ด้วย (ถ้าไม่มีเหตุการณ์ในเดือนนี้ ให้ใส่ A = 0 และ B = 0)');return}
@@ -351,7 +462,11 @@ $('per').onchange=e=>{ui.per=e.target.value;render()};
 $('st').onchange=e=>{ui.st=e.target.value;render()};
 $('q').oninput=e=>{ui.q=e.target.value;render()};
 $('dims').onclick=e=>{const c=e.target.closest('.dt');if(c){ui.st='';ui.q='';$('st').value='';$('q').value='';location.hash='dim-'+c.dataset.d;scrollTo(0,0)}};
-$('back').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);render();scrollTo(0,0)};
+const go=h=>{location.hash=h;scrollTo(0,0)},goHome=()=>{history.pushState(null,'',location.pathname+location.search);render();scrollTo(0,0)};
+$('back').onclick=()=>go('results');$('goE').onclick=()=>go('events');$('goR').onclick=()=>go('results');$('bkE').onclick=$('bkR').onclick=goHome;
+addEventListener('popstate',render);
+$('evl').onclick=e=>{const b=e.target.closest('.ev');if(b)openEv(b.dataset.id)};
+$('my').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ok)cancelEv(b.dataset.e);else{b.dataset.ok=1;b.textContent='ยืนยันยกเลิก'}};
 addEventListener('hashchange',render);
 $('list').onclick=e=>{const c=e.target.closest('.card');if(c)openD(c.dataset.id)};
 $('dX').onclick=()=>$('dlg').close();
