@@ -219,6 +219,17 @@ textarea{width:100%;min-height:84px;border:2px solid var(--line);border-radius:1
 .hm .brand h1{font-size:clamp(25px,6.6vw,38px);line-height:1.3;text-wrap:balance}
 .hm .brand div span{text-wrap:balance;font-size:15px;margin-top:6px;line-height:1.45}
 </style>
+<style>
+.dfe{border:2px solid var(--ol);border-radius:14px;overflow:hidden;background:var(--dc,var(--lv));color:#222}
+.dfe summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;font-size:16px;line-height:1.35;list-style:none}
+.dfe summary::-webkit-details-marker{display:none}
+.dfe[open] summary{margin:0;border-bottom:2px solid var(--ol)}
+.dfe summary span{flex:1}.dfe small{display:block;font:500 13px/1.4 Sarabun,system-ui,sans-serif}
+.dfe small::before{content:"แตะเพื่ออ่านก่อนบันทึก"}.dfe[open] small::before{content:"แตะเพื่อปิด"}
+.dfe svg{width:30px;height:30px;flex:none;fill:#fff;stroke:#2b0b38;stroke-width:1.7;stroke-linejoin:round}
+.dfe i{width:10px;height:10px;flex:none;margin:0 4px 4px 0;border:solid #2b0b38;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.dfe[open] i{transform:rotate(225deg);margin-bottom:-4px}
+.dfe .dfl{border:0;border-radius:0;background:var(--card);color:var(--ink)}
+</style>
 <dialog id="dlg"><div class="dh"><h3 id="dT"></h3><button id="dX">ปิด</button></div><div class="db" id="dB"></div></dialog>
 <div class="toast" id="toast"></div>
 
@@ -366,7 +377,9 @@ function renderEv(){
 function openEv(id){
   const [name,types]=EV[id],df=D(items.find(x=>x.id===id)),t=ymd(new Date());
   $('dT').innerHTML=`<span class="k">บันทึกเหตุการณ์ · ข้อ ${id}</span>${esc(name)}`;
-  $('dB').innerHTML=`<div class="ff">
+  $('dlg').style.setProperty('--dc',DC[+id[0]-1]);
+  $('dB').innerHTML=`<details class="dfd dfe"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg><span>นิยาม: อะไรนับ อะไรไม่นับ<small></small></span><i></i></summary><dl class="dfl"><dt>หมายถึง</dt><dd>${esc(df.mean)}</dd>${df.warn?`<dt>ข้อสังเกต / ข้อควรระวัง</dt><dd class="warn">${esc(df.warn)}</dd>`:''}</dl></details>
+  <div class="ff">
   <div><label class="fl" for="eD">วันที่เริ่มให้ยาระงับความรู้สึก <span>(ถ้าไม่เกี่ยวกับผู้ป่วย ใช้วันที่พบเหตุ)</span></label><input id="eD" type="date" max="${t}" value="${t}"></div>
   ${EVL.includes(id)?`<div><label class="fl" for="eL">ระดับความรุนแรง <span>(รายงานทุกระดับ รวม near miss)</span></label><select id="eL"><option value="">เลือกระดับ A–I</option>${Object.entries(LV).map(([k,v])=>`<option value="${k}">${k} · ${v}</option>`).join('')}</select></div>`:''}
   ${id==='6.1'?`<div class="two"><div><label class="fl" for="e1">เวลาที่ตรวจพบ</label><input id="e1" type="time"></div><div><label class="fl" for="e2">เวลาเริ่ม CPR</label><input id="e2" type="time"></div></div><div class="ro" id="eR">ใส่เวลาทั้งสองช่อง แอปจะคำนวณให้ว่าภายใน 4 นาทีหรือไม่</div>`:''}
@@ -374,8 +387,7 @@ function openEv(id){
   <div><label class="fl" for="eP">สถานที่ / ห้องผ่าตัด <span>(ไม่บังคับ)</span></label><input id="eP" maxlength="80" placeholder="เช่น OR 5, PACU"></div>
   <div><label class="fl" for="eT">รายละเอียดย่อ <span>(ไม่บังคับ)</span></label><textarea id="eT" maxlength="1000" placeholder="เกิดอะไรขึ้น และแก้ไขอย่างไร&#10;ไม่ใส่ชื่อหรือ HN ผู้ป่วย"></textarea></div>
   <div><label class="fl" for="eW">ผู้บันทึก <span>(ไม่บังคับ ทีมรับผิดชอบเท่านั้นที่เห็นใน Sheet)</span></label><input id="eW" maxlength="60" value="${esc(ui.who)}"></div></div>
-  <div class="row"><button class="pri" id="eS">บันทึกเหตุการณ์</button></div>
-  <details class="dfd"><summary>นิยาม: อะไรนับ อะไรไม่นับ</summary><dl class="dfl"><dt>หมายถึง</dt><dd>${esc(df.mean)}</dd>${df.warn?`<dt>ข้อสังเกต / ข้อควรระวัง</dt><dd class="warn">${esc(df.warn)}</dd>`:''}</dl></details>`;
+  <div class="row"><button class="pri" id="eS">บันทึกเหตุการณ์</button></div>`;
   $('dlg').showModal();$('dlg').scrollTop=0;
   const calcT=()=>{const a=$('e1').value,b=$('e2').value;if(!a||!b)return;const n=mins(a,b);$('eR').textContent=n>60?`ห่างกัน ${n} นาที โปรดตรวจเวลาอีกครั้ง`:`ใช้เวลา ${n} นาที · ${n<=4?'ภายใน 4 นาที':'เกิน 4 นาที'}`};
   $('e1')?.addEventListener('input',calcT);$('e2')?.addEventListener('input',calcT);
