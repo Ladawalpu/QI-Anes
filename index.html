@@ -233,7 +233,9 @@ textarea{width:100%;min-height:84px;border:2px solid var(--line);border-radius:1
 <style>
 .evd{margin:22px 0 10px;padding:10px 14px 12px;border:3px solid var(--ol);border-radius:14px;color:#222;font-size:17px;line-height:1.35}
 .evd small{display:block;font-size:13px;font-weight:600}
-.ev{background:color-mix(in srgb,var(--dc) 32%,var(--card));color:var(--ink);border:2px solid var(--dc);border-left-width:8px}
+.ev{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.ev>span:first-child{flex:1}
+.ev::after{content:"";width:8px;height:8px;flex:none;margin-right:3px;border:solid var(--mute);border-width:2px 2px 0 0;transform:rotate(45deg)}
 .ev .c{color:#222;background:var(--dc)}
 </style>
 <dialog id="dlg"><div class="dh"><h3 id="dT"></h3><button id="dX">ปิด</button></div><div class="db" id="dB"></div></dialog>
