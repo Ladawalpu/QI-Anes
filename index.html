@@ -234,6 +234,7 @@ textarea{width:100%;min-height:84px;border:2px solid var(--line);border-radius:1
 .evd{margin:22px 0 10px;padding:10px 14px 12px;border:3px solid var(--ol);border-radius:14px;color:#222;font-size:17px;line-height:1.35}
 .evd small{display:block;font-size:13px;font-weight:600}
 .ev{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.ev{font:500 16px/1.45 Sarabun,system-ui,sans-serif}
 .ev>span:first-child{flex:1}
 .ev::after{content:"";width:8px;height:8px;flex:none;margin-right:3px;border:solid var(--mute);border-width:2px 2px 0 0;transform:rotate(45deg)}
 .ev .c{color:#222;background:var(--dc)}
@@ -378,7 +379,7 @@ function initCtl(){
 function renderEv(){
   const m=evM(ymd(new Date()));
   $('evTip').textContent=evReady()?'แตะหัวข้อที่ตรงกับเหตุการณ์ การรายงานมีไว้เพื่อเรียนรู้และป้องกัน ไม่ใช่เพื่อหาผู้ผิด':'ส่วนนี้จะเปิดใช้ได้เมื่อผู้ดูแลอัปเดต Apps Script (Code.gs) เป็นรุ่นล่าสุด';
-  $('evl').innerHTML=[2,5,6].map(d=>`<h3 class="evd" style="background:${DC[d-1]}"><small>มิติที่ ${d}</small>${DIMS[d-1]}</h3><div class="evs" style="--dc:${DC[d-1]}">${Object.keys(EV).filter(k=>+k[0]===d).map(k=>{const c=(S.evc||{})[k+'|'+m];return `<button class="ev" data-id="${k}"${evReady()?'':' disabled'}><span><b>${k}</b> ${esc(EV[k][0])}</span>${c&&c.n?`<span class="c">เดือนนี้ ${c.n}</span>`:''}</button>`}).join('')}</div>`).join('');
+  $('evl').innerHTML=[2,5,6].map(d=>`<h3 class="evd" style="background:${DC[d-1]}"><small>มิติที่ ${d}</small>${DIMS[d-1]}</h3><div class="evs" style="--dc:${DC[d-1]}">${Object.keys(EV).filter(k=>+k[0]===d).map(k=>{const c=(S.evc||{})[k+'|'+m];return `<button class="ev" data-id="${k}"${evReady()?'':' disabled'}><span><b>${k}</b> ${esc(EV[k][0]).replace('ประเภท 2','ประเภท&nbsp;2').replace('เครื่องมือ','เครื่อง&#8288;มือ').replace('คุกคามชีวิต','คุกคาม&#8288;ชีวิต')}</span>${c&&c.n?`<span class="c">เดือนนี้ ${c.n}</span>`:''}</button>`}).join('')}</div>`).join('');
   $('myw').hidden=!MY.length;
   $('my').innerHTML=MY.map(x=>`<li><span class="${x.c?'x':''}">${thD(x.d)} · ${x.id} ${esc(EV[x.id][0])}${x.l?' · ระดับ '+esc(x.l):''}</span>${x.c?'<span>ยกเลิกแล้ว</span>':`<button data-e="${esc(x.e)}">ยกเลิก</button>`}</li>`).join('');
 }
